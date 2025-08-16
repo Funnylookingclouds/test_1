@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthData DApp - Monetize Your Vitals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Added Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Use the Inter font family defined in the Google Fonts link */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a1a; /* A very dark blue, almost black */
+        }
+
+        /* Create a glowing effect for the background blobs */
+        .glow-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.2;
+            z-index: 0;
+        }
+
+        /* Custom class for the card with a glowing border effect */
+        .card-glow {
+            position: relative;
+            background-color: rgba(20, 20, 40, 0.6); /* Semi-transparent dark blue */
+            border: 1px solid rgba(115, 103, 240, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card-glow:before {
+            content: "";
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: radial-gradient(circle, rgba(115, 103, 240, 0.5), transparent 70%);
+            border-radius: 1.2rem; /* Match the card's border-radius */
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .card-glow:hover:before {
+            opacity: 1;
+        }
+
+        /* Styling for the custom toggle switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4ade80; /* Green-400 */
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4ade80; /* Green-400 */
+        }
+        
+        /* Styles for the new navigation tabs */
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active {
+            color: #a5b4fc; /* indigo-300 */
+            border-bottom-color: #a5b4fc;
+        }
+    </style>
+</head>
+<body class="text-gray-200 overflow-x-hidden">
+
+    <!-- Background glowing blobs for aesthetic effect -->
+    <div class="glow-blob top-[-10%] left-[-10%] w-96 h-96 bg-purple-600"></div>
+    <div class="glow-blob top-[20%] right-[-15%] w-[500px] h-[500px] bg-cyan-500"></div>
+    <div class="glow-blob bottom-[-20%] left-[20%] w-[400px] h-[400px] bg-indigo-700"></div>
+
+    <div class="relative min-h-screen w-full p-4 sm:p-6 lg:p-8 z-10">
+        <div class="max-w-7xl mx-auto">
+
+            <!-- Header Section -->
+            <header class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <svg width="32" height="32" viewBox="0 0 24 24" class="text-indigo-400"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8zm-1.45-5.32L12 13.24l1.45 1.44c.32.31.85.09.85-.35V9.5c0-.28-.22-.5-.5-.5h-3c-.28 0-.5.22-.5.5s.22.5.5.5h1.79l-1.97 1.97c-.32.31-.1.84.35.85z"/></svg>
+                    <h1 class="text-2xl font-bold text-white">HealthChain</h1>
+                </div>
+                <button id="connectWalletBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg shadow-indigo-600/30 flex items-center space-x-2">
+                    <i data-lucide="wallet"></i>
+                    <span>Connect Wallet</span>
+                </button>
+            </header>
+
+            <!-- Navigation Tabs -->
+            <nav class="mt-8">
+                <div class="flex space-x-4 sm:space-x-8 border-b border-gray-700 overflow-x-auto">
+                    <button id="dashboardLink" class="nav-link active font-semibold pb-2 flex-shrink-0">Dashboard</button>
+                    <button id="marketplaceLink" class="nav-link font-semibold pb-2 flex-shrink-0">Marketplace</button>
+                    <button id="aiLink" class="nav-link font-semibold pb-2 flex-shrink-0">AI Sandbox</button>
+                    <button id="connectLink" class="nav-link font-semibold pb-2 flex-shrink-0">Connect to Healthcare</button>
+                    <button id="whyLink" class="nav-link font-semibold pb-2 flex-shrink-0">Why HealthChain?</button>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="mt-12">
+                <!-- VIEW 1: Dashboard -->
+                <div id="dashboardView">
+                    <div class="text-center"><h2 class="text-4xl lg:text-5xl font-extrabold text-white">Monetize Your Health Data</h2><p class="mt-4 max-w-2xl mx-auto text-lg text-gray-400">Your vitals, your data, your profit. Securely stream and sell your health data on the decentralized marketplace.</p></div>
+                    <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="card-glow rounded-2xl p-6"><div class="flex items-center space-x-4"><div class="bg-purple-500/20 p-3 rounded-lg"><i data-lucide="database" class="text-purple-400"></i></div><div><p class="text-gray-400 text-sm">Total Data Points</p><p class="text-2xl font-bold text-white">1,245,890</p></div></div></div>
+                        <div class="card-glow rounded-2xl p-6"><div class="flex items-center space-x-4"><div class="bg-green-500/20 p-3 rounded-lg"><i data-lucide="dollar-sign" class="text-green-400"></i></div><div><p class="text-gray-400 text-sm">Total Earnings (USD)</p><p class="text-2xl font-bold text-white">$42.68</p></div></div></div>
+                        <div class="card-glow rounded-2xl p-6"><div class="flex items-center space-x-4"><div class="bg-cyan-500/20 p-3 rounded-lg"><i data-lucide="list-checks" class="text-cyan-400"></i></div><div><p class="text-gray-400 text-sm">Active Streams</p><p class="text-2xl font-bold text-white"><span id="activeStreams">2</span> / 4</p></div></div></div>
+                        <div class="card-glow rounded-2xl p-6"><div class="flex items-center space-x-4"><div class="bg-orange-500/20 p-3 rounded-lg"><i data-lucide="watch" class="text-orange-400"></i></div><div><p class="text-gray-400 text-sm">Last Sync (Garmin)</p><p class="text-2xl font-bold text-white">5 mins ago</p></div></div></div>
+                    </div>
+                    <div class="mt-16"><h3 class="text-2xl font-bold text-white mb-6">Your Data Streams</h3><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-6"><div class="card-glow rounded-2xl p-6 flex flex-col justify-between"><div><div class="flex justify-between items-start"><div class="flex items-center space-x-3"><i data-lucide="heart-pulse" class="text-red-400"></i><h4 class="font-bold text-lg text-white">Heart Rate</h4></div><div class="flex items-center space-x-2"><div class="data-status-dot w-2 h-2 rounded-full bg-green-400"></div><span class="data-status-text text-xs text-gray-400">Streaming</span></div></div><p class="text-4xl font-bold text-white mt-4"><span id="heartRateValue">72</span> <span class="text-lg font-medium text-gray-400">BPM</span></p></div><div class="mt-6 flex justify-between items-center"><span class="text-sm text-gray-400">Sell Data</span><div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"><input type="checkbox" name="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" checked/><label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-600 cursor-pointer"></label></div></div></div><div class="card-glow rounded-2xl p-6 flex flex-col justify-between"><div><div class="flex justify-between items-start"><div class="flex items-center space-x-3"><i data-lucide="footprints" class="text-sky-400"></i><h4 class="font-bold text-lg text-white">Activity</h4></div><div class="flex items-center space-x-2"><div class="data-status-dot w-2 h-2 rounded-full bg-green-400"></div><span class="data-status-text text-xs text-gray-400">Streaming</span></div></div><p class="text-4xl font-bold text-white mt-4"><span id="stepsValue">8,451</span> <span class="text-lg font-medium text-gray-400">steps</span></p></div><div class="mt-6 flex justify-between items-center"><span class="text-sm text-gray-400">Sell Data</span><div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"><input type="checkbox" name="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" checked/><label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-600 cursor-pointer"></label></div></div></div><div class="card-glow rounded-2xl p-6 flex flex-col justify-between"><div><div class="flex justify-between items-start"><div class="flex items-center space-x-3"><i data-lucide="bed-double" class="text-purple-400"></i><h4 class="font-bold text-lg text-white">Sleep Data</h4></div><div class="flex items-center space-x-2"><div class="data-status-dot w-2 h-2 rounded-full bg-gray-500"></div><span class="data-status-text text-xs text-gray-400">Paused</span></div></div><p class="text-4xl font-bold text-white mt-4">7<span class="text-lg font-medium text-gray-400">h</span> 32<span class="text-lg font-medium text-gray-400">m</span></p></div><div class="mt-6 flex justify-between items-center"><span class="text-sm text-gray-400">Sell Data</span><div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"><input type="checkbox" name="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/><label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-600 cursor-pointer"></label></div></div></div><div class="card-glow rounded-2xl p-6 flex flex-col justify-between"><div><div class="flex justify-between items-start"><div class="flex items-center space-x-3"><i data-lucide="activity" class="text-teal-400"></i><h4 class="font-bold text-lg text-white">ECG</h4></div><div class="flex items-center space-x-2"><div class="data-status-dot w-2 h-2 rounded-full bg-gray-500"></div><span class="data-status-text text-xs text-gray-400">Paused</span></div></div><p class="text-2xl font-semibold text-gray-300 mt-4">On-demand only</p><p class="text-xs text-gray-500">Requires user approval for each sale.</p></div><div class="mt-6 flex justify-between items-center"><span class="text-sm text-gray-400">Enable Sales</span><div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in"><input type="checkbox" name="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/><label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-600 cursor-pointer"></label></div></div></div></div></div>
+                    <div class="mt-16 grid grid-cols-1 lg:grid-cols-5 gap-6"><div class="lg:col-span-3 card-glow rounded-2xl p-6"><h3 class="text-xl font-bold text-white mb-4">Heart Rate (Last 24 Hours)</h3><div class="h-64"><canvas id="heartRateChart"></canvas></div></div><div class="lg:col-span-2 card-glow rounded-2xl p-6"><h3 class="text-xl font-bold text-white mb-4">Recent Transactions</h3><div id="transactionList" class="space-y-4 max-h-64 overflow-y-auto"></div></div></div>
+                </div>
+
+                <!-- VIEW 2: Marketplace -->
+                <div id="marketplaceView" class="hidden">
+                     <div class="text-center"><h2 class="text-4xl lg:text-5xl font-extrabold text-white">Data Bounties</h2><p class="mt-4 max-w-2xl mx-auto text-lg text-gray-400">Contribute your anonymized data to research and earn rewards. Browse active requests from trusted institutions.</p></div>
+                    <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><div class="card-glow rounded-2xl p-6 flex flex-col"><div class="flex-grow"><div class="flex justify-between items-start"><h4 class="text-lg font-bold text-white">Karolinska Institute</h4><span class="bg-purple-500/20 text-purple-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Sleep Study</span></div><p class="mt-2 text-sm text-gray-400">Seeking sleep pattern data for a study on circadian rhythms and their effect on metabolic health.</p><div class="mt-4 space-y-2 text-sm"><div class="flex items-center"><i data-lucide="target" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Population: Male, 30-40 Yrs</span></div><div class="flex items-center"><i data-lucide="calendar" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Duration: 30 Days</span></div><div class="flex items-center"><i data-lucide="database" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Data: Sleep Stages, Duration</span></div></div></div><div class="mt-6 pt-4 border-t border-gray-700 flex justify-between items-center"><div><p class="text-xs text-gray-400">Reward</p><p class="font-bold text-white">0.08 ETH</p></div><button class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg text-sm">Contribute Data</button></div></div><div class="card-glow rounded-2xl p-6 flex flex-col"><div class="flex-grow"><div class="flex justify-between items-start"><h4 class="text-lg font-bold text-white">PharmaCorp R&D</h4><span class="bg-teal-500/20 text-teal-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Clinical Trial</span></div><p class="mt-2 text-sm text-gray-400">Requesting continuous ECG data to monitor cardiac safety in a new drug trial. Participants must meet specific health criteria.</p><div class="mt-4 space-y-2 text-sm"><div class="flex items-center"><i data-lucide="target" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Population: All Genders, 50+ Yrs</span></div><div class="flex items-center"><i data-lucide="calendar" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Duration: 90 Days</span></div><div class="flex items-center"><i data-lucide="activity" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Data: Raw ECG Stream</span></div></div></div><div class="mt-6 pt-4 border-t border-gray-700 flex justify-between items-center"><div><p class="text-xs text-gray-400">Reward</p><p class="font-bold text-white">0.05 ETH / day</p></div><button class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg text-sm">Learn More</button></div></div><div class="card-glow rounded-2xl p-6 flex flex-col"><div class="flex-grow"><div class="flex justify-between items-start"><h4 class="text-lg font-bold text-white">FitLife Analytics</h4><span class="bg-sky-500/20 text-sky-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Fitness Research</span></div><p class="mt-2 text-sm text-gray-400">Aggregating daily activity and heart rate data to build predictive models for fitness and endurance improvements.</p><div class="mt-4 space-y-2 text-sm"><div class="flex items-center"><i data-lucide="target" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Population: Active Adults</span></div><div class="flex items-center"><i data-lucide="calendar" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Duration: Ongoing</span></div><div class="flex items-center"><i data-lucide="footprints" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Data: Steps, Heart Rate</span></div></div></div><div class="mt-6 pt-4 border-t border-gray-700 flex justify-between items-center"><div><p class="text-xs text-gray-400">Reward</p><p class="font-bold text-white">Micro-payments</p></div><button class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg text-sm">Contribute Data</button></div></div></div>
+                </div>
+                
+                <!-- VIEW 3: AI Sandbox -->
+                <div id="aiView" class="hidden">
+                     <div class="text-center"><h2 class="text-4xl lg:text-5xl font-extrabold text-white">AI Sandbox for Health</h2><p class="mt-4 max-w-2xl mx-auto text-lg text-gray-400">Access high-quality, privacy-preserving datasets to build the future of predictive health. Train and test your models in a secure environment.</p></div>
+                    <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><div class="card-glow rounded-2xl p-6 flex flex-col"><div class="flex-grow"><div class="flex justify-between items-start"><h4 class="text-lg font-bold text-white">Synthetic ECG Waveforms</h4><span class="bg-green-500/20 text-green-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Synthetic Data</span></div><p class="mt-2 text-sm text-gray-400">A large-scale dataset of realistic, 12-lead ECG signals generated by a GAN. Ideal for developing arrhythmia detection algorithms without patient privacy concerns.</p><div class="mt-4 space-y-2 text-sm"><div class="flex items-center"><i data-lucide="database" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Records: 5,000,000+</span></div><div class="flex items-center"><i data-lucide="shield-check" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Anonymity: Fully Synthetic</span></div><div class="flex items-center"><i data-lucide="code" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Use Case: Arrhythmia Classification</span></div></div></div><div class="mt-6 pt-4 border-t border-gray-700 flex justify-between items-center"><div><p class="text-xs text-gray-400">Access Cost</p><p class="font-bold text-white">0.1 ETH</p></div><button class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg text-sm">Request Access</button></div></div><div class="card-glow rounded-2xl p-6 flex flex-col"><div class="flex-grow"><div class="flex justify-between items-start"><h4 class="text-lg font-bold text-white">Longitudinal Activity Data</h4><span class="bg-orange-500/20 text-orange-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Anonymized</span></div><p class="mt-2 text-sm text-gray-400">A 5-year longitudinal dataset of daily steps, active minutes, and resting heart rate from a diverse population. Perfect for predictive modeling of long-term health trends.</p><div class="mt-4 space-y-2 text-sm"><div class="flex items-center"><i data-lucide="database" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Subjects: 10,000</span></div><div class="flex items-center"><i data-lucide="shield-check" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Anonymity: K-Anonymization</span></div><div class="flex items-center"><i data-lucide="code" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Use Case: Mobility Decline Prediction</span></div></div></div><div class="mt-6 pt-4 border-t border-gray-700 flex justify-between items-center"><div><p class="text-xs text-gray-400">Access Cost</p><p class="font-bold text-white">1.2 ETH</p></div><button class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg text-sm">Request Access</button></div></div><div class="card-glow rounded-2xl p-6 flex flex-col"><div class="flex-grow"><div class="flex justify-between items-start"><h4 class="text-lg font-bold text-white">Polysomnography (PSG) Dataset</h4><span class="bg-orange-500/20 text-orange-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Anonymized</span></div><p class="mt-2 text-sm text-gray-400">Rich, multi-channel sleep data including EEG, EOG, EMG, and SpO2. This dataset is curated for developing advanced algorithms for sleep disorder detection.</p><div class="mt-4 space-y-2 text-sm"><div class="flex items-center"><i data-lucide="database" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Studies: 5,000</span></div><div class="flex items-center"><i data-lucide="shield-check" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Anonymity: De-identified</span></div><div class="flex items-center"><i data-lucide="code" class="w-4 h-4 mr-2 text-indigo-400"></i><span>Use Case: Sleep Apnea Detection</span></div></div></div><div class="mt-6 pt-4 border-t border-gray-700 flex justify-between items-center"><div><p class="text-xs text-gray-400">Access Cost</p><p class="font-bold text-white">2.5 ETH</p></div><button class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg text-sm">Request Access</button></div></div></div>
+                </div>
+
+                <!-- VIEW 4: Connect to Healthcare -->
+                <div id="connectView" class="hidden">
+                    <div class="text-center"><h2 class="text-4xl lg:text-5xl font-extrabold text-white">Integrate With Your Healthcare</h2><p class="mt-4 max-w-3xl mx-auto text-lg text-gray-400">Securely share your real-time data with trusted healthcare providers or run your vitals through certified AI algorithms for proactive screening.</p></div>
+
+                    <div class="mt-16 max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- EHR Connection Card -->
+                        <div class="card-glow rounded-2xl p-8">
+                            <h3 class="text-2xl font-bold text-white flex items-center"><i data-lucide="link" class="mr-3 text-indigo-400"></i>EHR & Provider Connection</h3>
+                            <p class="mt-4 text-gray-400">Grant your doctor or clinic permission to view your live wearable data through a secure API connector. You are always in control of what is shared and can revoke access at any time.</p>
+                            <div class="mt-6 bg-black/20 rounded-lg p-4 border border-gray-700">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="bg-green-500/20 p-2 rounded-md"><i data-lucide="shield-check" class="text-green-400"></i></div>
+                                        <div>
+                                            <p class="font-semibold text-white">Karolinska University Hospital</p>
+                                            <p class="text-sm text-green-400">Active Connection</p>
+                                        </div>
+                                    </div>
+                                    <button class="text-xs text-gray-400 hover:text-white">Manage</button>
+                                </div>
+                                <div class="mt-4 text-sm text-gray-400 space-y-1">
+                                    <p class="font-semibold text-gray-300">Data Shared:</p>
+                                    <p class="flex items-center"><i data-lucide="check" class="w-4 h-4 mr-2 text-green-400"></i>Heart Rate (24h Average)</p>
+                                    <p class="flex items-center"><i data-lucide="check" class="w-4 h-4 mr-2 text-green-400"></i>Daily Activity (Steps)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Screening Card -->
+                        <div class="card-glow rounded-2xl p-8">
+                            <h3 class="text-2xl font-bold text-white flex items-center"><i data-lucide="bot" class="mr-3 text-indigo-400"></i>AI Health Screening</h3>
+                            <p class="mt-4 text-gray-400">Submit your data to certified, third-party AI algorithms to screen for potential health risks. Results are for informational purposes only.</p>
+                            
+                            <div class="mt-6 bg-black/20 rounded-lg p-4 border border-gray-700" data-screening-card>
+                                <h4 class="font-semibold text-white">Atrial Fibrillation (AFib) Detector</h4>
+                                <p class="text-xs text-gray-500 mb-3">Certified by HealthAI Consortium</p>
+                                <p class="text-sm text-gray-400">Analyzes heart rate variability over 24 hours to detect patterns that may indicate AFib.</p>
+                                <div class="screening-result mt-4 text-sm hidden"></div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-xs text-gray-500">Requires: 24h Heart Rate Data</span>
+                                    <button class="run-screening-btn bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-3 rounded-lg text-sm">Run Screening</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 5: Why HealthChain? -->
+                <div id="whyView" class="hidden">
+                    <div class="text-center"><h2 class="text-4xl lg:text-5xl font-extrabold text-white">The Future of Health Data is Decentralized</h2><p class="mt-4 max-w-3xl mx-auto text-lg text-gray-400">HealthChain is building a new paradigm for health data, empowering individuals and accelerating innovation in a secure, transparent, and equitable way.</p></div>
+                    <div class="mt-16 max-w-4xl mx-auto space-y-12">
+                        <div class="card-glow rounded-2xl p-8"><h3 class="text-2xl font-bold text-white flex items-center"><i data-lucide="gem" class="mr-3 text-indigo-400"></i>Our Purpose</h3><p class="mt-4 text-gray-300">In today's world, your most personal data—your health data—is fragmented, siloed in proprietary systems, and often monetized without your consent or benefit. HealthChain was created to change this. Our purpose is to give you back control. We are creating a decentralized marketplace where you, the individual, can securely manage, share, and monetize your wearable health data on your own terms. We believe this will not only create a new economic opportunity for individuals but also dramatically accelerate medical research and AI-driven health innovation by providing access to rich, real-world data.</p></div>
+                        <div class="card-glow rounded-2xl p-8"><h3 class="text-2xl font-bold text-white flex items-center"><i data-lucide="cpu" class="mr-3 text-indigo-400"></i>The Technology</h3><p class="mt-4 text-gray-300">HealthChain is a decentralized application (DApp) built on a foundation of cutting-edge, secure technologies:</p><ul class="mt-4 space-y-2 list-disc list-inside text-gray-400"><li><strong>Blockchain Agnostic Principles:</strong> While launching on Flare, our architecture is designed for a multi-chain future, ensuring interoperability.</li><li><strong>Smart Contracts:</strong> Data transactions are governed by self-executing smart contracts, ensuring that data is only exchanged when payment is confirmed, and access is granted according to predefined rules.</li><li><strong>Decentralized Identity (DID):</strong> Users control their own identity, authenticating without relying on a central authority.</li><li><strong>Privacy-Preserving Computation:</strong> We are exploring technologies like Zero-Knowledge Proofs (ZKPs) and Federated Learning to allow AI models to be trained on data without exposing the raw data itself.</li></ul></div>
+                        <div class="card-glow rounded-2xl p-8"><h3 class="text-2xl font-bold text-white flex items-center"><i data-lucide="sparkles" class="mr-3 text-indigo-400"></i>Why Build on Flare Network?</h3><p class="mt-4 text-gray-300">Choosing the right blockchain is critical for a data-intensive application like HealthChain. We chose Flare for several key advantages that align perfectly with our vision:</p><ul class="mt-4 space-y-3 text-gray-300"><li class="flex items-start"><i data-lucide="database-zap" class="w-5 h-5 mr-3 mt-1 text-cyan-400 flex-shrink-0"></i><div><strong>The State Connector:</strong> Flare's native interoperability protocol is revolutionary. It allows smart contracts on Flare to securely and trustlessly access data from other blockchains and Web2 APIs. This is crucial for HealthChain, as it enables us to verify data from wearable device APIs (like Garmin's) on-chain, ensuring the data sold is authentic and hasn't been tampered with.</div></li><li class="flex items-start"><i data-lucide="layers" class="w-5 h-5 mr-3 mt-1 text-cyan-400 flex-shrink-0"></i><div><strong>Flare Time Series Oracle (FTSO):</strong> For a data marketplace, having reliable, decentralized price feeds is essential. The FTSO provides highly decentralized oracles that feed into the network, ensuring fair and accurate pricing for data assets without relying on a centralized source.</div></li><li class="flex items-start"><i data-lucide="zap" class="w-5 h-5 mr-3 mt-1 text-cyan-400 flex-shrink-0"></i><div><strong>Low-Cost, High-Throughput Transactions:</strong> Wearable data involves frequent, small transactions. Flare's architecture is built for efficiency, ensuring that the cost of recording data points on the blockchain remains negligible, making micro-transactions for data streams economically viable.</div></li></ul></div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Render Lucide icons
+        lucide.createIcons();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Element Selections ---
+            const connectWalletBtn = document.getElementById('connectWalletBtn');
+            const heartRateValueEl = document.getElementById('heartRateValue');
+            const stepsValueEl = document.getElementById('stepsValue');
+            const activeStreamsEl = document.getElementById('activeStreams');
+            const dataToggles = document.querySelectorAll('.toggle-checkbox');
+            const transactionListEl = document.getElementById('transactionList');
+            
+            // Navigation elements
+            const dashboardLink = document.getElementById('dashboardLink');
+            const marketplaceLink = document.getElementById('marketplaceLink');
+            const aiLink = document.getElementById('aiLink');
+            const connectLink = document.getElementById('connectLink');
+            const whyLink = document.getElementById('whyLink');
+            const dashboardView = document.getElementById('dashboardView');
+            const marketplaceView = document.getElementById('marketplaceView');
+            const aiView = document.getElementById('aiView');
+            const connectView = document.getElementById('connectView');
+            const whyView = document.getElementById('whyView');
+
+            let isWalletConnected = false;
+
+            // --- View Switching Logic ---
+            function showView(viewToShow) {
+                [dashboardView, marketplaceView, aiView, connectView, whyView].forEach(v => v.classList.add('hidden'));
+                viewToShow.classList.remove('hidden');
+
+                [dashboardLink, marketplaceLink, aiLink, connectLink, whyLink].forEach(l => l.classList.remove('active'));
+
+                if (viewToShow.id === 'dashboardView') dashboardLink.classList.add('active');
+                else if (viewToShow.id === 'marketplaceView') marketplaceLink.classList.add('active');
+                else if (viewToShow.id === 'aiView') aiLink.classList.add('active');
+                else if (viewToShow.id === 'connectView') connectLink.classList.add('active');
+                else if (viewToShow.id === 'whyView') whyLink.classList.add('active');
+                
+                lucide.createIcons();
+            }
+
+            dashboardLink.addEventListener('click', () => showView(dashboardView));
+            marketplaceLink.addEventListener('click', () => showView(marketplaceView));
+            aiLink.addEventListener('click', () => showView(aiView));
+            connectLink.addEventListener('click', () => showView(connectView));
+            whyLink.addEventListener('click', () => showView(whyView));
+
+            // --- Wallet Connection Simulation ---
+            connectWalletBtn.addEventListener('click', () => {
+                if (isWalletConnected) {
+                    connectWalletBtn.innerHTML = `<i data-lucide="wallet"></i><span>Connect Wallet</span>`;
+                    lucide.createIcons();
+                    isWalletConnected = false;
+                } else {
+                    const walletAddress = "0x1a2b...c3d4";
+                    connectWalletBtn.innerHTML = `<i data-lucide="check-circle"></i><span>${walletAddress}</span>`;
+                    lucide.createIcons();
+                    isWalletConnected = true;
+                }
+            });
+
+            // --- Data Streaming Simulation ---
+            function updateData() {
+                let currentHeartRate = parseInt(heartRateValueEl.textContent);
+                let change = Math.floor(Math.random() * 5) - 2;
+                heartRateValueEl.textContent = Math.min(Math.max(currentHeartRate + change, 60), 90);
+
+                let currentSteps = parseInt(stepsValueEl.textContent.replace(',', ''));
+                stepsValueEl.textContent = (currentSteps + Math.floor(Math.random() * 10)).toLocaleString();
+            }
+            setInterval(updateData, 3000);
+
+            // --- Toggle Switch Logic ---
+            function updateActiveStreamsCount() {
+                const checkedToggles = document.querySelectorAll('.toggle-checkbox:checked').length;
+                activeStreamsEl.textContent = checkedToggles;
+            }
+            
+            dataToggles.forEach(toggle => {
+                toggle.addEventListener('change', (event) => {
+                    const card = event.target.closest('.card-glow');
+                    const statusDot = card.querySelector('.data-status-dot');
+                    const statusText = card.querySelector('.data-status-text');
+
+                    if (event.target.checked) {
+                        statusDot.classList.remove('bg-gray-500');
+                        statusDot.classList.add('bg-green-400');
+                        statusText.textContent = 'Streaming';
+                    } else {
+                        statusDot.classList.remove('bg-green-400');
+                        statusDot.classList.add('bg-gray-500');
+                        statusText.textContent = 'Paused';
+                    }
+                    updateActiveStreamsCount();
+                });
+            });
+            updateActiveStreamsCount();
+
+            // --- AI Screening Simulation ---
+            document.querySelectorAll('.run-screening-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const card = e.target.closest('[data-screening-card]');
+                    const resultEl = card.querySelector('.screening-result');
+                    
+                    e.target.disabled = true;
+                    e.target.innerHTML = 'Screening...';
+                    resultEl.classList.remove('hidden');
+                    resultEl.innerHTML = `<div class="flex items-center text-yellow-400"><i data-lucide="loader" class="animate-spin mr-2 w-4 h-4"></i><span>Analyzing data...</span></div>`;
+                    lucide.createIcons();
+
+                    setTimeout(() => {
+                        e.target.disabled = false;
+                        e.target.innerHTML = 'Run Screening';
+                        resultEl.innerHTML = `<div class="flex items-start text-green-400"><i data-lucide="check-circle-2" class="mr-2 w-4 h-4 flex-shrink-0"></i><span><strong>Result:</strong> No irregularities detected. Your heart rate variability is within normal parameters.</span></div>`;
+                        lucide.createIcons();
+                    }, 3000);
+                });
+            });
+
+            // --- Transaction History Simulation ---
+            const mockTransactions = [
+                { type: 'Heart Rate', buyer: 'BioData Inc.', amount: 0.0051, time: new Date(Date.now() - 2 * 60 * 1000), txHash: '0x123abcde123abcde123abcde123abcde123abcde123abcde123abcde123a' },
+                { type: 'Activity', buyer: 'FitTrack Co.', amount: 0.0025, time: new Date(Date.now() - 15 * 60 * 1000), txHash: '0x456defab456defab456defab456defab456defab456defab456defab456d' },
+            ];
+            
+            function timeAgo(date) {
+                const seconds = Math.floor((new Date() - date) / 1000);
+                let interval = seconds / 3600; if (interval > 1) return Math.floor(interval) + "h ago";
+                interval = seconds / 60; if (interval > 1) return Math.floor(interval) + "m ago";
+                return Math.floor(seconds) + "s ago";
+            }
+
+            function renderTransactions() {
+                transactionListEl.innerHTML = '';
+                mockTransactions.forEach(tx => {
+                    const txElement = document.createElement('div');
+                    txElement.className = 'flex justify-between items-center text-sm';
+                    txElement.innerHTML = `
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-green-500/20 p-2 rounded-md"><i data-lucide="arrow-down-left" class="text-green-400 w-4 h-4"></i></div>
+                            <div><p class="font-semibold text-white">Sold ${tx.type}</p><p class="text-xs text-gray-400">To: ${tx.buyer}</p></div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-green-400">+${tx.amount} ETH</p>
+                            <div class="flex items-center justify-end space-x-1 text-xs text-gray-500">
+                                <span>${timeAgo(tx.time)}</span>
+                                <a href="#" onclick="event.preventDefault()" class="hover:text-indigo-400" title="View on Etherscan: ${tx.txHash}"><i data-lucide="external-link" class="w-3 h-3"></i></a>
+                            </div>
+                        </div>
+                    `;
+                    transactionListEl.appendChild(txElement);
+                });
+                lucide.createIcons();
+            }
+            renderTransactions();
+
+            // --- Chart.js Visualization ---
+            const ctx = document.getElementById('heartRateChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(115, 103, 240, 0.5)');
+            gradient.addColorStop(1, 'rgba(115, 103, 240, 0)');
+
+            const heartRateChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['-12h', '-10h', '-8h', '-6h', '-4h', '-2h', 'Now'],
+                    datasets: [{
+                        label: 'Heart Rate',
+                        data: [65, 68, 72, 65, 80, 75, 72],
+                        backgroundColor: gradient,
+                        borderColor: 'rgba(115, 103, 240, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: 'rgba(115, 103, 240, 1)',
+                        pointHoverBackgroundColor: 'rgba(115, 103, 240, 1)',
+                        pointHoverBorderColor: '#fff',
+                        tension: 0.4,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: true, backgroundColor: 'rgba(10, 10, 26, 0.8)', titleColor: '#a5b4fc', bodyColor: '#e5e7eb', borderColor: 'rgba(115, 103, 240, 0.5)', borderWidth: 1, padding: 10, displayColors: false, callbacks: { label: function(context) { return `BPM: ${context.parsed.y}`; }, title: function(context) { return `Time: ${context[0].label}`; } } } },
+                    scales: { y: { beginAtZero: false, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: 'rgba(255, 255, 255, 0.7)' } }, x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: 'rgba(255, 255, 255, 0.7)' } } }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
